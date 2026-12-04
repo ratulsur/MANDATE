@@ -127,6 +127,14 @@ def test_spend_is_recorded():
     assert ledger.run_spend("r1") == pytest.approx(0.007)
 
 
+def test_dated_snapshot_uses_base_model_price():
+    routes = load_routes(settings.routes_file())
+    p = routes.price("gpt-5.4-nano-2026-03-17")  # as reported live by OpenAI
+    assert (p.input, p.output) == (0.20, 1.25)
+    # a snapshot of the unpriced gpt-5.4 must not borrow nano's price
+    assert routes.price("gpt-5.4-2026-03-17").input == 2.00
+
+
 def test_unpriced_model_is_budgeted_at_highest_price():
     routes = load_routes(settings.routes_file())
     assert routes.prices["gpt-5.4"] is None

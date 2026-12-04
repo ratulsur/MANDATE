@@ -1,0 +1,65 @@
+# ---------------------------------------------------------------
+# Mandate: root .gitignore (covers political-post-agents/ and build-team/)
+# ---------------------------------------------------------------
+
+# --- Secrets: API keys, database passwords. Never commit. ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# --- Client data: drafts, audit trail, memory, reports, strategy plans ---
+# These hold a client's campaign material and must stay on their server, not in git.
+political-post-agents/output/**
+!political-post-agents/output/.gitkeep
+political-post-agents/audit/*.jsonl
+political-post-agents/memory/
+political-post-agents/reports/
+political-post-agents/strategy/
+# Real account files carry authorisation details; only the template is shared.
+political-post-agents/accounts/*
+!political-post-agents/accounts/_TEMPLATE.md
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# --- Node / Next.js (frontend, Phase 3) ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+
+# --- Local databases, model weights, generated images ---
+*.sqlite
+*.db
+pgdata/
+model-weights/
+*.onnx
+*.safetensors
+*.bin
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Claude Code personal settings (shared settings.json stays tracked) ---
+.claude/settings.local.json
+**/.claude/settings.local.json

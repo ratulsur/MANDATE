@@ -12,7 +12,7 @@ Each step is small enough to finish, test and review on its own. Status: `[x]` d
 | 1.3 | `config/llm-routes.yaml` (routes, prices, caps) in the product folder | architect | file matches `llm-routing.md` | [x] |
 | 1.4 | Python backend skeleton (`backend/`, uv, pytest) | backend | `uv run pytest` runs | [x] |
 | 1.5 | LLM gateway: route lookup, policy guard (Claude only for public content), cost caps, security events | backend | unit tests pass with fake providers | [x] |
-| 1.6 | Provider adapters: Anthropic (prompt caching, refusal fallback) and OpenAI, in separate modules | backend | adapters import; tested with fakes. **Live smoke test still to do** (needs the client's API keys) | [~] |
+| 1.6 | Provider adapters: Anthropic (prompt caching, refusal fallback) and OpenAI, in separate modules | backend | adapters import; tested with fakes. Live smoke test (`backend/scripts/smoke_test.py`): **OpenAI passed** 2026-12-04; **Claude still to do** (no `ANTHROPIC_API_KEY` in `.env` yet) | [~] |
 | 1.7 | CI routing guard: every agent file's `content_class` matches the routes file | backend | test fails on any mismatch | [x] |
 | 1.8 | Pipeline state schema (Pydantic): run, drafts, English-final flag, translations by language, grades | architect + agent | schema + tests | [ ] |
 | 1.9 | Postgres schema v1: tenants, accounts, runs, drafts, translations, grades, append-only audit log, row-level security | database | migration applies in Docker; RLS test | [ ] |

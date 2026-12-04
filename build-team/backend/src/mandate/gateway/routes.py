@@ -78,7 +78,13 @@ class RoutesConfig(BaseModel):
     def price(self, model: str) -> Price:
         """Price for a model; unknown prices fall back to the highest known (never under-budget)."""
         known = [p for p in self.prices.values() if p is not None]
-        p = self.prices.get(model)
+        if model in self.prices:
+            p = self.prices[model]
+        else:
+            # Providers may report a dated snapshot (e.g. "gpt-5.4-nano-2026-03-17"): match the
+            # longest configured base name, so "gpt-5.4-nano-..." never matches plain "gpt-5.4".
+            bases = sorted((k for k in self.prices if model.startswith(k + "-")), key=len, reverse=True)
+            p = self.prices[bases[0]] if bases else None
         if p is not None:
             return p
         return Price(input=max(k.input for k in known), output=max(k.output for k in known))
