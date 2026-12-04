@@ -1,0 +1,65 @@
+# Mandate LLM routes: machine-readable form of config/llm-routing.md.
+# The LLM gateway loads this file. A CI test checks every agent file's content_class against it.
+# Re-check both providers' usage policies and prices before every release.
+version: 1
+last_reviewed: 2026-12-04
+
+# Model tiers -> model IDs. Change models here, never in code.
+models:
+  openai_small: gpt-5.4-nano
+  openai_mid: gpt-5.4-mini
+  openai_strong: gpt-5.4
+  claude_mid: claude-haiku-5-5
+  claude_strong: claude-sonnet-5-5
+
+# USD per 1M tokens. null = price not yet confirmed: the gateway then budgets with the highest
+# known price, so a cap is never under-counted. Fill in before go-live.
+prices:
+  gpt-5.4-nano: {input: 0.20, output: 1.25}
+  gpt-5.4-mini: {input: 0.75, output: 4.50}
+  gpt-5.4: null
+  claude-haiku-5-5: {input: 0.10, output: 0.50}
+  claude-sonnet-5-5: {input: 2.00, output: 10.00}
+
+# Claude models that may use Anthropic's server-side refusal fallback ("default" mode).
+claude_server_fallbacks: [claude-sonnet-5-5]
+
+# content_class: internal | public_campaign | none
+# provider: openai | anthropic | none
+routes:
+  input-guard:          {content_class: internal, provider: openai, tier: openai_small}
+  geo-resolver:         {content_class: internal, provider: openai, tier: openai_small}
+  source-gatekeeper:    {content_class: internal, provider: openai, tier: openai_small}
+  topic-scout:          {content_class: internal, provider: openai, tier: openai_mid}
+  post-analyst:         {content_class: internal, provider: openai, tier: openai_mid}
+  researcher:           {content_class: internal, provider: openai, tier: openai_mid}
+  fact-checker:         {content_class: internal, provider: openai, tier: openai_mid}
+  political-analyst:    {content_class: internal, provider: openai, tier: openai_strong}
+  strategy-tailoring:   {content_class: internal, provider: openai, tier: openai_strong}
+  claim-grader:         {content_class: internal, provider: openai, tier: openai_mid}
+  compliance-reviewer:  {content_class: internal, provider: openai, tier: openai_strong}
+  visual-grader:        {content_class: internal, provider: openai, tier: openai_mid}
+  memory-keeper:        {content_class: internal, provider: openai, tier: openai_small}
+  analytics-reporter:   {content_class: internal, provider: openai, tier: openai_small}
+  campaign-strategist:  {content_class: public_campaign, provider: anthropic, tier: claude_mid}
+  satirist-writer:      {content_class: public_campaign, provider: anthropic, tier: claude_strong}
+  bengali-translator:   {content_class: public_campaign, provider: anthropic, tier: claude_strong}
+  hindi-translator:     {content_class: public_campaign, provider: anthropic, tier: claude_strong}
+  poll-designer:        {content_class: public_campaign, provider: anthropic, tier: claude_mid}
+  audience-engagement:  {content_class: public_campaign, provider: anthropic, tier: claude_mid}
+  creative-artist:      {content_class: public_campaign, provider: anthropic, tier: claude_mid}
+  infographic-designer: {content_class: none, provider: none}
+
+# Spend caps in USD (Mandate's own caps, on top of the client's provider limits).
+caps:
+  per_run:
+    reply: 0.50
+    posts: 1.00
+    poll: 0.30
+    engagement: 0.50
+    strategy: 1.00
+    visual: 0.30
+  # PLACEHOLDERS: agree per-account daily and monthly caps with the client before go-live.
+  per_account_day: 5.00
+  per_account_month: 100.00
+  warn_at_fraction: 0.80
